@@ -36,8 +36,16 @@
     "cryptocurrency",
     "blockchain"
   ],
-  "author": "",
+  "author": "Lab-Blueprint",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lab-Blueprint/solana-x402-gateway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lab-Blueprint/solana-x402-gateway/issues"
+  },
+  "homepage": "https://github.com/Lab-Blueprint/solana-x402-gateway#readme",
   "engines": {
     "node": ">=18.0.0"
   },
