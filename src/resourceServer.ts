@@ -1,24 +1,3 @@
-/**
- * x402 Resource Server Middleware
- * Simple middleware to onboard x402 payment protocol
- *
- * Usage:
- * ```ts
- * import { x402ResourceServer } from 'solana-x402-gateway';
- *
- * app.use('/api/protected', x402ResourceServer({
- *   network: 'devnet',
- *   rpcEndpoint: 'https://api.devnet.solana.com',
- *   paymentRequirements: [{
- *     scheme: 'x402',
- *     mint: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
- *     amount: 0.05,
- *     recipient: 'YOUR_WALLET_ADDRESS',
- *   }],
- * }));
- * ```
- */
-
 import { Request, Response, NextFunction } from 'express';
 import {
   generateKeyPair,
@@ -44,15 +23,11 @@ export interface PaymentRequirementConfig {
 }
 
 export interface ResourceServerOptions {
-  /** Solana network: 'devnet' | 'mainnet-beta' | 'testnet' */
   network: 'devnet' | 'mainnet-beta' | 'testnet';
-  /** Solana RPC endpoint URL */
   rpcEndpoint: string;
-  /** Payment requirements configuration */
   paymentRequirements: PaymentRequirementConfig[];
   /** TTL in seconds for cached payment verifications (default: 300) */
   ttlSeconds?: number;
-  /** Custom logger function (optional) */
   logger?: (message: string) => void;
 }
 
@@ -71,11 +46,10 @@ export function x402ResourceServer(options: ResourceServerOptions) {
     logger = console.log,
   } = options;
 
-  // Initialize payment state and RPC client
   const paymentState = new PaymentState(ttlSeconds);
   const rpcClient = createSolanaRpcClient(network, rpcEndpoint);
 
-  // Setup periodic cleanup
+  
   setInterval(() => {
     const cleaned = paymentState.cleanup();
     if (cleaned > 0) {
@@ -92,14 +66,12 @@ export function x402ResourceServer(options: ResourceServerOptions) {
     }
 
     try {
-      // Parse and validate payment payload
       const paymentPayload = parsePaymentPayload(xPaymentHeader);
       if (!validatePaymentPayload(paymentPayload)) {
         logger(`Invalid Payment Payload format`);
         return await sendPaymentRequiredResponse(req, res, options);
       }
 
-      // Find matching payment requirement
       const paymentRequirement = findMatchingPaymentRequirement(
         paymentPayload,
         paymentRequirements,

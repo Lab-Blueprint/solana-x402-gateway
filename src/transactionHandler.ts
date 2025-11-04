@@ -181,11 +181,9 @@ export async function verifySignedTransaction(
         };
       }
 
-      // Verify transaction matches payment requirement using simulation result
       const postBalances = simulation.postTokenBalances || [];
       const preBalances = simulation.preTokenBalances || [];
 
-      // Get decimals and build balance changes
       const decimals = await getTokenDecimals(
         paymentRequirement.mint,
         [...postBalances, ...preBalances],
@@ -197,7 +195,6 @@ export async function verifySignedTransaction(
         paymentRequirement.mint
       );
 
-      // Verify recipient received the required amount
       const recipientKey = `${paymentRequirement.recipient}-${paymentRequirement.mint}`;
       const recipientReceivedRaw = balanceChanges.get(recipientKey) || 0n;
       const requiredAmountRaw = calculateRequiredAmountRaw(
